@@ -76,6 +76,9 @@ async function listTeams(sport, group) {
   return (raw.sports?.[0]?.leagues?.[0]?.teams ?? []).map((x) => x.team).filter((t) => t?.id)
 }
 
+// D1 baseball schools without D1 basketball.
+const D1_EXTRA = new Set(['Dallas Baptist'])
+
 const result = {}
 for (const sport of SPORTS) {
   const rows = new Map()
@@ -94,17 +97,23 @@ for (const sport of SPORTS) {
         console.warn(`${sport.id} teams ${group}: ${err.message}`)
       }
       console.log(`${sport.id} group ${group}: teams list ${listed.length}, standings ${standings.size}`)
-      for (const t of listed) if (t.isActive !== false) rows.set(String(t.id), row(t, standings.get(String(t.id))?.confId))
-      for (const [id, s] of standings) if (!rows.has(id)) rows.set(id, row(s.team, s.confId))
+      // ESPN's /teams list ignores groups for football (it returns every
+      // division), so standings decide who's in a group.
+      const byId = new Map(listed.map((t) => [String(t.id), t]))
+      if (standings.size > 50) {
+        for (const [id, s] of standings) rows.set(id, row({ ...s.team, ...byId.get(id) }, s.confId))
+      } else if (!group) {
+        for (const t of listed) if (t.isActive !== false) rows.set(String(t.id), row(t))
+      }
     }
-    // Baseball and softball lists can include non-D1 schools: keep the ones
-    // that play D1 basketball (every D1 baseball/softball school does).
+    // Baseball and softball lists include non-D1 schools: keep the ones that
+    // play D1 basketball (nearly every D1 baseball/softball school does).
     if (sport.d1From && result[sport.d1From]?.length > 300) {
       const d1 = new Set(result[sport.d1From].flatMap((r) => [key(r[1]), key(`${r[1]} ${r[2]}`)]))
       const before = rows.size
       const dropped = []
       for (const [id, r] of rows)
-        if (!d1.has(key(r[1])) && !d1.has(key(`${r[1]} ${r[2]}`))) rows.delete(id), dropped.push(r[1])
+        if (!D1_EXTRA.has(r[1]) && !d1.has(key(r[1])) && !d1.has(key(`${r[1]} ${r[2]}`))) rows.delete(id), dropped.push(r[1])
       if (process.env.PROBE) console.log(`${sport.id} dropped: ${dropped.join(' | ')}`)
       console.log(`${sport.id}: kept ${rows.size} of ${before} as D1`)
     }
