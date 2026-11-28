@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { SPORTS, conferencesOf, fetchTeams, sportById } from '../api.js'
+import { SPORTS, conferencesOf, sportById } from '../api.js'
+import { teamsForSport } from '../search.js'
 import { useData, useFavorites } from '../hooks.js'
 import { setEditorOpen, useEditorOpen } from '../team.js'
 import { SearchBox, matchesTeam } from './LeagueBar.jsx'
@@ -8,7 +9,7 @@ import TeamName from './TeamName.jsx'
 import { ErrorBox, Loading } from './Status.jsx'
 
 function AddTeams({ sport }) {
-  const { data, error, loading, refresh } = useData(() => fetchTeams(sport), [sport.id])
+  const { data, error, loading, refresh } = useData(() => teamsForSport(sport.id), [sport.id])
   const [query, setQuery] = useState('')
   const { isFav, toggle } = useFavorites()
 
@@ -28,7 +29,7 @@ function AddTeams({ sport }) {
             <li key={t.id}>
               <TeamLogo src={t.logo} size={22} sport={sport.id} team={t} />
               <span className="ed-name">
-                <TeamName sport={sport.id} team={t}>{t.fullName ?? t.name}</TeamName> <span className="muted">· {t.conference}</span>
+                <TeamName sport={sport.id} team={t}>{t.fullName ?? t.name}</TeamName> {t.conference && <span className="muted">· {t.conference}</span>}
               </span>
               <button className={`btn ${fav ? '' : 'primary'}`} onClick={() => toggle(sport.id, t)}>
                 {fav ? 'Following' : '+ Add'}
