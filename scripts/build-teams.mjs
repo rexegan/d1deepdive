@@ -77,7 +77,7 @@ async function listTeams(sport, group) {
 }
 
 // D1 baseball schools without D1 basketball.
-const D1_EXTRA = new Set(['Dallas Baptist'])
+const D1_EXTRA = { bsb: new Set(['Dallas Baptist']) }
 
 const result = {}
 for (const sport of SPORTS) {
@@ -113,7 +113,7 @@ for (const sport of SPORTS) {
       const before = rows.size
       const dropped = []
       for (const [id, r] of rows)
-        if (!D1_EXTRA.has(r[1]) && !d1.has(key(r[1])) && !d1.has(key(`${r[1]} ${r[2]}`))) rows.delete(id), dropped.push(r[1])
+        if (!D1_EXTRA[sport.id]?.has(r[1]) && !d1.has(key(r[1])) && !d1.has(key(`${r[1]} ${r[2]}`))) rows.delete(id), dropped.push(r[1])
       if (process.env.PROBE) console.log(`${sport.id} dropped: ${dropped.join(' | ')}`)
       console.log(`${sport.id}: kept ${rows.size} of ${before} as D1`)
     }

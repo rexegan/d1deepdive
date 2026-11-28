@@ -1,6 +1,7 @@
 // Shared football league picker: quick tabs, a dropdown of every league, and
 // team search on the far right. Used by Scores, Rankings and Standings.
 import { useFavorites } from '../hooks.js'
+import { teamMatches } from '../search.js'
 
 export default function LeagueBar({ sport, league, onLeague, query, onQuery }) {
   const { isConfFav, toggleConf } = useFavorites()
@@ -59,7 +60,6 @@ export function SearchBox({ value, onChange }) {
   )
 }
 
-export const matchesTeam = (team, query) => {
-  const q = query.trim().toLowerCase()
-  return !q || `${team.name} ${team.fullName} ${team.abbr ?? ''}`.toLowerCase().includes(q)
-}
+// Matches names, nicknames, abbreviations and common aliases ("UTSA",
+// "Texas San Antonio").
+export const matchesTeam = (team, query) => teamMatches(team, query)

@@ -10,6 +10,7 @@ import Leaders from './components/Leaders.jsx'
 import NationalStats from './components/NationalStats.jsx'
 import MyTeamsEditor from './components/MyTeamsEditor.jsx'
 import CloseGameAlerts from './components/CloseGameAlerts.jsx'
+import GlobalSearch from './components/GlobalSearch.jsx'
 
 const VIEWS = [
   { id: 'scores', label: 'Scores' },
@@ -43,6 +44,7 @@ export default function App() {
             </a>
           ))}
         </nav>
+        <GlobalSearch currentSport={sport?.id} />
       </header>
 
       <CloseGameAlerts />
