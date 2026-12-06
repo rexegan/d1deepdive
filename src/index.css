@@ -2659,6 +2659,16 @@ table.ns-table {
   .tabs .two-line small {
     font-size: 0.58rem;
   }
+  /* Football has a sixth tab (CFP Playoff): squeeze so all six fit on a phone. */
+  .tabs:has(a:nth-child(6)) a {
+    flex: 1 1 auto;
+    padding: 6px 3px;
+    font-size: 0.74rem;
+  }
+  .tabs:has(a:nth-child(6)) .two-line small {
+    font-size: 0.5rem;
+    letter-spacing: 0.02em;
+  }
 }
 .ll-filters .seg button {
   white-space: nowrap;
@@ -2749,4 +2759,462 @@ table.ns-table {
 }
 .history .tc-big strong {
   font-size: 1rem;
+}
+
+/* ---------- College Football Playoff ---------- */
+
+.cfp-promo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  background: linear-gradient(100deg, var(--surface) 55%, color-mix(in srgb, var(--gold) 22%, var(--surface)));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+}
+.cfp-promo > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.cfp-promo .muted {
+  font-size: 0.85rem;
+}
+.cfp-promo-icon {
+  font-size: 1.8rem;
+}
+.cfp-promo-go {
+  font-size: 1.6rem;
+  color: var(--muted);
+}
+
+.cfp-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.cfp-hero h2 {
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.cfp-hero p {
+  margin: 0 0 6px;
+}
+.cfp-note {
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border));
+}
+.cfp-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+.cfp-badge.projected {
+  background: color-mix(in srgb, var(--gold) 25%, transparent);
+  color: color-mix(in srgb, var(--gold) 60%, var(--text));
+}
+.cfp-badge.official {
+  background: color-mix(in srgb, var(--up) 20%, transparent);
+  color: var(--up);
+}
+
+.cfp-seed {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.cfp-seed.sm {
+  min-width: 18px;
+  height: 18px;
+  font-size: 0.68rem;
+}
+.cfp-seed.big {
+  min-width: 28px;
+  height: 28px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.cfp-seed.huge {
+  min-width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  border-radius: 10px;
+  background: var(--team, var(--accent));
+  color: #fff;
+}
+
+/* bracket: four columns, each game lined up with the games that feed it */
+.cfp-bracket {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(210px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.cfp-col {
+  display: flex;
+  flex-direction: column;
+}
+.cfp-col h3 {
+  margin: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+}
+.cfp-col-sub {
+  font-size: 0.72rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.cfp-col-games {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 12px;
+  flex: 1;
+}
+.cfp-game {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.88rem;
+  position: relative;
+}
+.cfp-game.is-live {
+  border-color: var(--live);
+}
+.cfp-game.r-final {
+  border: 2px solid var(--gold);
+}
+.cfp-game-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 0;
+  background: var(--surface-2);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+}
+.cfp-game-head:disabled {
+  cursor: default;
+}
+.cfp-slot {
+  display: grid;
+  grid-template-columns: 24px 22px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  text-decoration: none;
+  min-height: 36px;
+}
+.cfp-slot + .cfp-slot {
+  border-top: 1px solid var(--surface-2);
+}
+a.cfp-slot:hover {
+  background: var(--surface-2);
+}
+.cfp-slot.tbd {
+  grid-template-columns: 24px 1fr;
+  font-size: 0.8rem;
+}
+.cfp-slot.won .cfp-name,
+.cfp-slot.won .cfp-score {
+  font-weight: 800;
+}
+.cfp-slot.lost {
+  opacity: 0.55;
+}
+.cfp-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cfp-score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.cfp-game-foot {
+  padding: 4px 10px 6px;
+  border-top: 1px solid var(--surface-2);
+}
+.cfp-champ {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+}
+.cfp-trophy {
+  font-size: 2.6rem;
+}
+.cfp-champ-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* the field */
+.cfp-field {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.cfp-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--team, var(--border));
+  border-radius: 10px;
+  text-decoration: none;
+}
+.cfp-team:hover {
+  background: var(--surface-2);
+}
+.cfp-team.out {
+  opacity: 0.6;
+}
+.cfp-team-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.cfp-champ-tag,
+.cfp-bye-tag,
+.cfp-out-tag {
+  margin-top: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.cfp-champ-tag {
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+  color: color-mix(in srgb, var(--gold) 55%, var(--text));
+}
+.cfp-bye-tag {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.cfp-out-tag {
+  background: color-mix(in srgb, var(--down) 15%, transparent);
+  color: var(--down);
+}
+
+/* schedule table */
+table.cfp-sched {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.cfp-sched th,
+.cfp-sched td {
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.cfp-sched th {
+  font-size: 0.72rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.cfp-sched tbody tr + tr td {
+  border-top: 1px solid var(--surface-2);
+}
+.cfp-sched-match a {
+  text-decoration: none;
+}
+.cfp-sched .nowrap {
+  white-space: nowrap;
+}
+.cfp-sched-match {
+  min-width: 190px;
+}
+.ns-table-wrap + .tiny {
+  margin-top: 8px;
+}
+
+/* team deep dive */
+.cfp-dd .back {
+  display: inline-block;
+  padding: 0;
+  margin-bottom: 10px;
+  text-decoration: none;
+}
+.cfp-dd-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--team, var(--accent));
+  border-radius: var(--radius);
+}
+.cfp-dd-head h2 {
+  margin: 0 0 2px;
+  flex-wrap: wrap;
+}
+.cfp-dd-head p {
+  margin: 0;
+}
+.cfp-coach strong {
+  font-size: 1rem;
+}
+.cfp-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.cfp-path li {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  padding: 10px 14px;
+  position: relative;
+}
+.cfp-path li + li {
+  border-top: 1px solid var(--surface-2);
+}
+.cfp-path-round {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.cfp-path li.won .cfp-path-round {
+  color: var(--up);
+}
+.cfp-path li.lost .cfp-path-round {
+  color: var(--down);
+}
+.cfp-path a {
+  text-decoration: none;
+}
+.cfp-keystats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.cfp-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.cfp-stat strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.cfp-stat.best {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+}
+.cfp-players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.cfp-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.cfp-player:hover {
+  background: var(--surface-2);
+}
+.cfp-player-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cfp-mini-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cfp-mini-field .chip {
+  text-decoration: none;
+  flex-direction: row;
+  gap: 6px;
+}
+.cfp-dd .tc-schedule {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+}
+
+@media (max-width: 720px) {
+  /* phones: rounds stack top to bottom instead of a sideways bracket */
+  .cfp-bracket {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .cfp-col-games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .cfp-col h3 {
+    flex-direction: row;
+    gap: 8px;
+    align-items: baseline;
+    margin-top: 6px;
+  }
+  .cfp-path li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .cfp-dd-head {
+    flex-wrap: wrap;
+  }
+  .cfp-dd-head img {
+    width: 52px;
+    height: 52px;
+  }
 }

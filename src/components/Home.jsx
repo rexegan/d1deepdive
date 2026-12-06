@@ -6,6 +6,11 @@ import TeamName from './TeamName.jsx'
 import ConfTag from './ConfTag.jsx'
 import { EditTeamsButton } from './MyTeamsEditor.jsx'
 import { Loading, Updated } from './Status.jsx'
+import { CFP } from '../data/cfp.js'
+
+// The playoff banner shows from selection week until the day after the title game.
+const cfpFinal = CFP.games.find((g) => g.round === 'final').date
+const showCfp = () => Date.now() > Date.parse('2026-11-30') && Date.now() < Date.parse(cfpFinal) + 2 * 864e5
 
 const ORDER = { in: 0, pre: 1, post: 2 }
 const byInterest = (a, b) =>
@@ -44,6 +49,20 @@ export default function Home() {
   return (
     <div className="home">
       <Updated updated={updated} polling={polling} onRefresh={refresh} />
+
+      {showCfp() && (
+        <a className="cfp-promo" href={buildHash('cfb', 'playoff')}>
+          <span className="cfp-promo-icon">🏆</span>
+          <span>
+            <strong>College Football Playoff {CFP.label}</strong>
+            <span className="muted">
+              {CFP.status === 'official' ? 'The 12-team bracket' : 'Projected 12-team bracket'}, game times, TV, stadiums and a deep
+              dive on every team
+            </span>
+          </span>
+          <span className="cfp-promo-go">›</span>
+        </a>
+      )}
 
       <section className="home-block">
         <div className="heading-row">
