@@ -1675,3 +1675,15 @@ export async function fetchTeamStats(sport) {
     ),
   }
 }
+
+// ---------- College Football Playoff ----------
+
+/**
+ * Every FBS postseason game from the first round to the title game, so the
+ * playoff bracket can pick up ESPN's kickoff times, TV, scores and winners.
+ */
+export async function fetchPlayoffLive(range, fetchOpts) {
+  const sport = sportById('cfb')
+  const { events } = await fetchScoreboard(sport, { date: range, division: '80' }, fetchOpts)
+  return events
+}

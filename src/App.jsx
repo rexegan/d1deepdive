@@ -10,6 +10,7 @@ import Leaders from './components/Leaders.jsx'
 import NationalStats from './components/NationalStats.jsx'
 import MyTeamsEditor from './components/MyTeamsEditor.jsx'
 import CloseGameAlerts from './components/CloseGameAlerts.jsx'
+import Playoff from './components/Playoff.jsx'
 
 const VIEWS = [
   { id: 'scores', label: 'Scores' },
@@ -17,12 +18,14 @@ const VIEWS = [
   { id: 'standings', label: 'Standings', over: 'Conference' },
   { id: 'leaders', label: 'Leaders', over: 'League' },
   { id: 'stats', label: 'Stats', over: 'National' },
+  { id: 'playoff', label: 'Playoff', over: 'CFP', only: 'cfb' },
 ]
 
 export default function App() {
   const route = useRoute()
   const sport = sportById(route.sport)
-  const view = VIEWS.some((v) => v.id === route.view) ? route.view : 'scores'
+  const views = VIEWS.filter((v) => !v.only || v.only === sport?.id)
+  const view = views.some((v) => v.id === route.view) ? route.view : 'scores'
 
   return (
     <div className="app">
@@ -57,7 +60,7 @@ export default function App() {
                 {sport.icon} {sport.name}
               </h1>
               <nav className="tabs" aria-label="Views">
-                {VIEWS.map((v) => (
+                {views.map((v) => (
                   <a key={v.id} href={buildHash(sport.id, v.id, { g: route.params.g })} className={v.id === view ? 'on' : ''}>
                     {v.over ? (
                       <span className="two-line">
@@ -76,6 +79,7 @@ export default function App() {
             {view === 'standings' && <Standings key={sport.id} sport={sport} params={route.params} />}
             {view === 'leaders' && <Leaders key={sport.id} sport={sport} params={route.params} />}
             {view === 'stats' && <NationalStats key={sport.id} sport={sport} params={route.params} />}
+            {view === 'playoff' && <Playoff params={route.params} />}
           </>
         )}
       </main>
