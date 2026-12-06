@@ -20,7 +20,7 @@ function when(g) {
   if (g.date) return { day: fmtDay(g.date), time: fmtTime(g.date) }
   if (g.round === 'r1') {
     const w = CFP.firstRoundWindows
-    return { day: `${fmtDay(w[0].date)} – ${fmtDay(w[w.length - 1].date)}`, time: 'Window set on Selection Sunday' }
+    return { day: `${fmtDay(w[0].date)} – ${fmtDay(w[w.length - 1].date)}`, time: 'Kickoff window TBA' }
   }
   return { day: g.dateHint ? hintDay(g.dateHint) : 'TBA', time: 'Kickoff window TBA' }
 }
@@ -74,7 +74,10 @@ function GameBox({ g }) {
   return (
     <div className={`cfp-game r-${g.round}${live ? ' is-live' : ''}`}>
       <button className="cfp-game-head" onClick={openEvent} disabled={!g.event} title={g.event ? 'Open game details' : undefined}>
-        <strong>{g.round === 'r1' ? 'First Round' : g.short === 'Title' ? 'National Championship' : `${g.short} Bowl`}</strong>
+        <strong>
+          {g.round === 'r1' ? 'First Round' : g.short === 'Title' ? 'National Championship' : `${g.short} Bowl`}
+          {g.tbc && <span className="cfp-tbc">TBC</span>}
+        </strong>
         <span className="muted">
           {live ? (
             <span className="live">
@@ -171,6 +174,7 @@ function ScheduleTable({ resolved }) {
               <tr key={g.id}>
                 <td className="left">
                   <strong>{g.round === 'r1' ? 'First Round' : g.bowl}</strong>
+                  {g.tbc && <span className="cfp-tbc">TBC</span>}
                   <div className="muted tiny">{g.round === 'r1' ? `At No. ${g.teams[0].seed} ${g.teams[0].name}` : ROUND_LABEL[g.round]}</div>
                 </td>
                 <td className="left cfp-sched-match">
@@ -199,7 +203,7 @@ function ScheduleTable({ resolved }) {
           })}
         </tbody>
       </table>
-      {CFP.status !== 'official' && (
+      {CFP.games.some((g) => g.round === 'r1' && !g.date) && (
         <p className="muted tiny">
           First-round games go in four windows: Fri Dec 18 at {fmtTime(CFP.firstRoundWindows[0].date)} (ESPN), then Sat Dec 19 at{' '}
           {CFP.firstRoundWindows
@@ -261,7 +265,7 @@ export default function Playoff({ params }) {
           <p className="muted">
             12 teams · first round on campus Dec 18–19 · national championship Mon, Jan 25 at Allegiant Stadium, Las Vegas
           </p>
-          {CFP.status !== 'official' && <p className="cfp-note">{CFP.note}</p>}
+          {CFP.note && <p className="cfp-note">{CFP.note}</p>}
         </div>
         <Updated updated={live.updated} polling={live.polling} onRefresh={live.refresh} />
       </div>
@@ -500,7 +504,7 @@ function PathToTitle({ team, resolved }) {
                 )}
               </strong>
               <div className="muted tiny">
-                {g.round === 'r1' ? (g.stadium === team.stadium ? 'Home game · ' : 'Road game · ') : `${g.bowl} · `}
+                {g.round === 'r1' ? (g.stadium === team.stadium ? 'Home game · ' : 'Road game · ') : `${g.bowl}${g.tbc ? ' (TBC)' : ''} · `}
                 {g.stadium}, {g.city}
               </div>
               <div className="tiny">
@@ -607,10 +611,12 @@ function TeamDeepDive({ team, resolved }) {
             <strong>{conf}</strong>
           </div>
         )}
-        <div className="tc-big">
-          <span className="label">CFP ranking</span>
-          <strong>{team.cfpRank ? `#${team.cfpRank}` : '—'}</strong>
-        </div>
+        {team.cfpRank && (
+          <div className="tc-big">
+            <span className="label">CFP ranking</span>
+            <strong>#{team.cfpRank}</strong>
+          </div>
+        )}
         {info?.rank && (
           <div className="tc-big">
             <span className="label">{info.rank.poll}</span>

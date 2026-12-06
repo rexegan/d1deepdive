@@ -3218,3 +3218,14 @@ table.cfp-sched {
     height: 52px;
   }
 }
+.cfp-tbc {
+  margin-left: 6px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gold) 25%, transparent);
+  color: color-mix(in srgb, var(--gold) 60%, var(--text));
+  vertical-align: middle;
+}
