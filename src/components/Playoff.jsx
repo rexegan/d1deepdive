@@ -90,15 +90,15 @@ function GameBox({ g }) {
           )}
         </span>
       </button>
-      {g.teams.map((t, i) => (
+      {g.order.map((i) => (
         <Slot
           key={i}
-          team={t}
+          team={g.teams[i]}
           possible={g.possible[i]}
           waiting={g.waiting[i]}
           score={g.scores[i]}
-          winner={g.winner && t && g.winner.id === t.id}
-          loser={g.winner && t && g.winner.id !== t.id}
+          winner={g.winner && g.teams[i] && g.winner.id === g.teams[i].id}
+          loser={g.winner && g.teams[i] && g.winner.id !== g.teams[i].id}
         />
       ))}
       <div className="cfp-game-foot muted tiny">
@@ -178,7 +178,7 @@ function ScheduleTable({ resolved }) {
                   <div className="muted tiny">{g.round === 'r1' ? `At No. ${g.teams[0].seed} ${g.teams[0].name}` : ROUND_LABEL[g.round]}</div>
                 </td>
                 <td className="left cfp-sched-match">
-                  {g.teams.map((t, i) => (
+                  {g.order.map((i) => [i, g.teams[i]]).map(([i, t]) => (
                     <div key={i}>
                       {t ? (
                         <a href={teamHash(t)} className="team-link">

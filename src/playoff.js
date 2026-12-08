@@ -81,6 +81,14 @@ export function resolveBracket(events = []) {
       return ''
     }
     const host = g.round === 'r1' ? bySeed[g.seeds[0]] : null
+    // Away team first, home team second. ESPN's designated home team wins when
+    // the game is on the board; otherwise the higher seed is home (it hosts
+    // first-round games and is the designated home team at neutral sites).
+    let homeIdx = 1
+    if (event?.home && teams.some((t) => t?.id === String(event.home.id))) {
+      homeIdx = teams.findIndex((t) => t?.id === String(event.home.id))
+    } else if (g.round === 'r1' || g.round === 'qf') homeIdx = 0
+    else if (teams[0] && teams[1]) homeIdx = teams[0].seed < teams[1].seed ? 0 : 1
     out[g.id] = {
       ...g,
       teams,
@@ -99,6 +107,8 @@ export function resolveBracket(events = []) {
       stadium: g.stadium ?? host?.stadium,
       city: g.city ?? host?.city,
       title: g.bowl ?? `First Round at ${host?.name}`,
+      // Indexes into teams/possible/waiting/scores in display order: [away, home].
+      order: homeIdx === 0 ? [1, 0] : [0, 1],
     }
   }
   return out
