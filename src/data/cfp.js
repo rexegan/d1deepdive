@@ -12,13 +12,12 @@ export const CFP = {
   label: '2026–27',
   status: 'official',
   asOf: '2026-12-06',
-  note:
-    'Official field and seeds, announced Dec. 6. Still to come from the CFP: which first-round game goes in which TV window, the Jan. 1 kickoff windows, and Utah, Notre Dame and Wake Forest’s bowl picks (Georgia is in the Peach). Bowls marked “TBC” are the expected placements.',
+  note: null,
   sources: [
     { label: 'NCAA.com bracket', url: 'https://www.ncaa.com/news/football/article/2026-12-06/college-football-playoff-bracket-schedule-rankings-seeds' },
     { label: 'NBC DFW bracket', url: 'https://www.nbcdfw.com/news/sports/ncaaf/college-football-playoff-bracket-seeds-matchups-bowl-games-2026-27/4114876/' },
     { label: 'CFP schedule (ESPN)', url: 'https://www.espn.com/college-football/story/_/id/48958840/2026-college-football-playoff-bowl-schedule-46-games' },
-    { label: 'Bowl picks (CBS)', url: 'https://www.cbssports.com/college-football/news/college-football-playoff-live-updates-rankings-bracket-2026-bowl-games/live/' },
+    { label: 'Game times & TV (Yahoo)', url: 'https://sports.yahoo.com/college-football/breaking-news/article/college-football-playoff-game-times-and-tv-schedule-for-the-12-team-bracket-191850203.html' },
   ],
 
   // ESPN team ids. record is the fallback (cfpRank: the committee's final ranking, when known) when ESPN's feed is down.
@@ -50,18 +49,18 @@ export const CFP = {
     { date: '2026-12-20T00:30:00Z', tv: 'TNT/truTV/HBO Max' },
   ],
   games: [
-    { id: 'r1-8', round: 'r1', seeds: [8, 9], date: null, tv: null },
-    { id: 'r1-5', round: 'r1', seeds: [5, 12], date: null, tv: null },
-    { id: 'r1-7', round: 'r1', seeds: [7, 10], date: null, tv: null },
-    { id: 'r1-6', round: 'r1', seeds: [6, 11], date: null, tv: null },
+    { id: 'r1-8', round: 'r1', seeds: [8, 9], date: '2026-12-19T01:00:00Z', tv: 'ESPN' },
+    { id: 'r1-5', round: 'r1', seeds: [5, 12], date: '2026-12-19T20:30:00Z', tv: 'TNT/truTV/HBO Max' },
+    { id: 'r1-7', round: 'r1', seeds: [7, 10], date: '2026-12-20T00:30:00Z', tv: 'TNT/truTV/HBO Max' },
+    { id: 'r1-6', round: 'r1', seeds: [6, 11], date: '2026-12-19T17:00:00Z', tv: 'ABC/ESPN' },
 
-    { id: 'qf-peach', round: 'qf', bowl: 'Chick-fil-A Peach Bowl', short: 'Peach', seed: 1, from: 'r1-8', date: null, dateHint: '2027-01-01', tv: null, stadium: 'Mercedes-Benz Stadium', city: 'Atlanta, Ga.' },
-    { id: 'qf-rose', round: 'qf', bowl: 'Rose Bowl Game', short: 'Rose', seed: 4, from: 'r1-5', tbc: true, date: null, dateHint: '2027-01-01', tv: null, stadium: 'Rose Bowl', city: 'Pasadena, Calif.' },
-    { id: 'qf-fiesta', round: 'qf', bowl: 'Vrbo Fiesta Bowl', short: 'Fiesta', seed: 2, from: 'r1-7', tbc: true, date: '2026-12-31T00:30:00Z', tv: 'TNT/truTV/HBO Max', stadium: 'State Farm Stadium', city: 'Glendale, Ariz.' },
-    { id: 'qf-cotton', round: 'qf', bowl: 'Goodyear Cotton Bowl Classic', short: 'Cotton', seed: 3, from: 'r1-6', tbc: true, date: null, dateHint: '2027-01-01', tv: null, stadium: 'AT&T Stadium', city: 'Arlington, Texas' },
+    { id: 'qf-peach', round: 'qf', bowl: 'Chick-fil-A Peach Bowl', short: 'Peach', seed: 1, from: 'r1-8', date: '2027-01-01T21:00:00Z', tv: 'ABC/ESPN', stadium: 'Mercedes-Benz Stadium', city: 'Atlanta, Ga.' },
+    { id: 'qf-rose', round: 'qf', bowl: 'Rose Bowl Game', short: 'Rose', seed: 4, from: 'r1-5', date: '2027-01-02T01:00:00Z', tv: 'ABC/ESPN', stadium: 'Rose Bowl', city: 'Pasadena, Calif.' },
+    { id: 'qf-fiesta', round: 'qf', bowl: 'Vrbo Fiesta Bowl', short: 'Fiesta', seed: 2, from: 'r1-7', date: '2026-12-31T00:30:00Z', tv: 'TNT/truTV/HBO Max', stadium: 'State Farm Stadium', city: 'Glendale, Ariz.' },
+    { id: 'qf-cotton', round: 'qf', bowl: 'Goodyear Cotton Bowl Classic', short: 'Cotton', seed: 3, from: 'r1-6', date: '2027-01-01T17:00:00Z', tv: 'TNT/truTV/HBO Max', stadium: 'AT&T Stadium', city: 'Arlington, Texas' },
 
-    { id: 'sf-orange', round: 'sf', bowl: 'Capital One Orange Bowl', short: 'Orange', from: ['qf-peach', 'qf-rose'], tbc: true, date: '2027-01-15T00:30:00Z', tv: 'TNT/truTV/HBO Max', stadium: 'Hard Rock Stadium', city: 'Miami Gardens, Fla.' },
-    { id: 'sf-sugar', round: 'sf', bowl: 'Allstate Sugar Bowl', short: 'Sugar', from: ['qf-fiesta', 'qf-cotton'], tbc: true, date: '2027-01-16T00:30:00Z', tv: 'ABC/ESPN', stadium: 'Caesars Superdome', city: 'New Orleans, La.' },
+    { id: 'sf-orange', round: 'sf', bowl: 'Capital One Orange Bowl', short: 'Orange', from: ['qf-peach', 'qf-rose'], date: '2027-01-15T00:30:00Z', tv: 'TNT/truTV/HBO Max', stadium: 'Hard Rock Stadium', city: 'Miami Gardens, Fla.' },
+    { id: 'sf-sugar', round: 'sf', bowl: 'Allstate Sugar Bowl', short: 'Sugar', from: ['qf-fiesta', 'qf-cotton'], date: '2027-01-16T00:30:00Z', tv: 'ABC/ESPN', stadium: 'Caesars Superdome', city: 'New Orleans, La.' },
 
     { id: 'final', round: 'final', bowl: 'CFP National Championship', short: 'Title', from: ['sf-orange', 'sf-sugar'], date: '2027-01-26T00:30:00Z', tv: 'ABC/ESPN', stadium: 'Allegiant Stadium', city: 'Las Vegas, Nev.' },
   ],
@@ -70,7 +69,7 @@ export const CFP = {
   jan1Windows: [
     { date: '2027-01-01T17:00:00Z', tv: 'TNT/truTV/HBO Max' },
     { date: '2027-01-01T21:00:00Z', tv: 'ABC/ESPN' },
-    { date: '2027-01-02T01:00:00Z', tv: 'ESPN' },
+    { date: '2027-01-02T01:00:00Z', tv: 'ABC/ESPN' },
   ],
 
   // Optional manual results, used only when ESPN's feed doesn't have a game:

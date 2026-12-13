@@ -1687,3 +1687,17 @@ export async function fetchPlayoffLive(range, fetchOpts) {
   const { events } = await fetchScoreboard(sport, { date: range, division: '80' }, fetchOpts)
   return events
 }
+
+/**
+ * The quarterback who threw the most passes for a team in one game (from the
+ * game's box score): the starter, as opposed to the season passing leader,
+ * who can be a backup when a starter changed midseason.
+ */
+export async function fetchGameQB(sport, eventId, teamId) {
+  const raw = await getJSON(`${SITE}/${sport.path}/summary?event=${eventId}`)
+  const side = raw.boxscore?.players?.find((p) => String(p.team?.id) === String(teamId))
+  const pass = side?.statistics?.find((c) => c.name === 'passing')
+  const att = (a) => Number(String(a.stats?.[0] ?? '').split('/')[1]) || 0
+  const best = (pass?.athletes ?? []).filter((a) => a.athlete?.id).sort((a, b) => att(b) - att(a))[0]
+  return best ? { id: String(best.athlete.id), name: best.athlete.displayName, headshot: best.athlete.headshot?.href ?? null } : null
+}

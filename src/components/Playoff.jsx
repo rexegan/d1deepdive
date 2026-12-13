@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { fetchHeadCoach, fetchPlayerStats, fetchPlayoffLive, fetchTeam, fetchTeamStats, sportById } from '../api.js'
+import { fetchGameQB, fetchHeadCoach, fetchPlayerStats, fetchPlayoffLive, fetchTeam, fetchTeamStats, sportById } from '../api.js'
 import { CFP, ROUND_LABEL } from '../data/cfp.js'
 import { buildHash, useData } from '../hooks.js'
 import { eliminatedIn, pathFor, playoffRange, resolveBracket, seedOfId, slotLabel } from '../playoff.js'
@@ -392,26 +392,45 @@ const PLAYER_BOARDS = [
   },
 ]
 
-async function loadKeyPlayers(sport, teamId) {
-  const boards = await Promise.all(
-    PLAYER_BOARDS.map((b) =>
-      fetchPlayerStats(sport, { sort: b.sort, category: b.category, limit: 400, qualified: false }).catch(() => null),
+async function loadKeyPlayers(sport, teamId, lastGameId) {
+  const [boards, starter] = await Promise.all([
+    Promise.all(
+      PLAYER_BOARDS.map((b) =>
+        fetchPlayerStats(sport, { sort: b.sort, category: b.category, limit: 400, qualified: false }).catch(() => null),
+      ),
     ),
-  )
-  const seen = new Set()
-  return PLAYER_BOARDS.map((b, i) => {
-    const rows = boards[i]?.rows ?? []
-    const p = rows.find((r) => String(r.team?.id) === String(teamId) && !seen.has(r.id + b.category))
-    if (!p) return null
-    seen.add(p.id + b.category)
-    const fbsRank = rows.indexOf(p) + 1
+    lastGameId ? fetchGameQB(sport, lastGameId, teamId).catch(() => null) : null,
+  ])
+  const card = (b, rows, p) => {
     const s = (k) => p.stats[k]?.d ?? '—'
-    return { ...b, player: p, text: b.line(s), fbsRank }
-  }).filter(Boolean)
+    return { ...b, player: p, text: b.line(s), fbsRank: rows.indexOf(p) + 1 }
+  }
+  const out = []
+  PLAYER_BOARDS.forEach((b, i) => {
+    const rows = boards[i]?.rows ?? []
+    const mine = rows.filter((r) => String(r.team?.id) === String(teamId))
+    if (!mine.length) return
+    if (i === 0 && starter) {
+      // The starter (most throws in the latest game) leads; the season
+      // leader shows too when a starter change left a backup ahead in yards.
+      const qb = mine.find((r) => String(r.id) === starter.id)
+      out.push(
+        qb
+          ? card({ ...b, role: 'Starting quarterback' }, rows, qb)
+          : { ...b, role: 'Starting quarterback', player: { ...starter, position: 'QB' }, text: 'Started the latest game', fbsRank: 99 },
+      )
+      if (qb && mine[0] !== qb) out.push(card({ ...b, role: 'Season passing leader' }, rows, mine[0]))
+      if (!qb) out.push(card(b, rows, mine[0]))
+      return
+    }
+    out.push(card(b, rows, mine[0]))
+  })
+  return out
 }
 
-function KeyPlayers({ sport, team, onPlayer }) {
-  const { data, loading } = useData(() => loadKeyPlayers(sport, team.id), [sport.id, team.id])
+function KeyPlayers({ sport, team, games, onPlayer }) {
+  const lastGameId = games ? [...games].reverse().find((g) => g.state === 'post')?.id : null
+  const { data, loading } = useData(() => loadKeyPlayers(sport, team.id, lastGameId), [sport.id, team.id, lastGameId])
   if (loading) return <Loading label="Finding key players…" />
   if (!data?.length) return <p className="muted">ESPN's player stats aren't available right now.</p>
   return (
@@ -644,7 +663,7 @@ function TeamDeepDive({ team, resolved }) {
 
       <section className="home-block">
         <h3>Key players</h3>
-        <KeyPlayers sport={sport} team={team} onPlayer={setPlayer} />
+        {info ? <KeyPlayers sport={sport} team={team} games={info.games} onPlayer={setPlayer} /> : <Loading label="Finding key players…" />}
       </section>
 
       <section className="home-block">
