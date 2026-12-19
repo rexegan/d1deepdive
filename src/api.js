@@ -1682,8 +1682,15 @@ export async function fetchTeamStats(sport) {
  * Every FBS postseason game from the first round to the title game, so the
  * playoff bracket can pick up ESPN's kickoff times, TV, scores and winners.
  */
-export async function fetchPlayoffLive(range, fetchOpts) {
+export async function fetchPlayoffLive(days, fetchOpts) {
   const sport = sportById('cfb')
-  const { events } = await fetchScoreboard(sport, { date: range, division: '80' }, fetchOpts)
-  return events
+  // One request per game day: a single multi-week range query comes back
+  // empty or rejected, which left finished playoff games without scores.
+  const results = await Promise.allSettled(
+    days.map((day) => fetchScoreboard(sport, { date: day, division: '80' }, fetchOpts)),
+  )
+  if (results.every((r) => r.status === 'rejected')) throw results[0].reason
+  const byId = new Map()
+  for (const r of results) if (r.status === 'fulfilled') for (const e of r.value.events) byId.set(e.id, e)
+  return [...byId.values()]
 }

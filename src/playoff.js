@@ -7,15 +7,19 @@ export const bySeed = Object.fromEntries(CFP.seeds.map((t) => [t.seed, t]))
 export const seedOfId = (id) => CFP.seeds.find((t) => t.id === String(id)) ?? null
 const gameById = Object.fromEntries(CFP.games.map((g) => [g.id, g]))
 
-/** ESPN query range: the day before the first round to the day after the title game. */
-export function playoffRange() {
-  const day = (iso, shift) => {
-    const d = new Date(iso)
-    d.setUTCDate(d.getUTCDate() + shift)
-    return d.toISOString().slice(0, 10).replace(/-/g, '')
-  }
-  const final = CFP.games.find((g) => g.round === 'final')
-  return `${day(CFP.firstRoundWindows[0].date, -1)}-${day(final.date, 1)}`
+/**
+ * The ESPN scoreboard days (YYYYMMDD, US Eastern, as ESPN files games) that
+ * hold a playoff game. ESPN's football scoreboard doesn't reliably answer a
+ * multi-week date range, so the app asks for each game day on its own.
+ */
+export function playoffDays() {
+  const et = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+  const isos = [
+    ...CFP.firstRoundWindows.map((w) => w.date),
+    ...CFP.games.map((g) => g.date ?? (g.dateHint ? `${g.dateHint}T17:00:00Z` : null)),
+    ...(CFP.jan1Windows ?? []).map((w) => w.date),
+  ].filter(Boolean)
+  return [...new Set(isos.map((iso) => et.format(new Date(iso)).replace(/-/g, '')))].sort()
 }
 
 /** Every seed that could come out of a game (its winner's possible teams). */
@@ -73,7 +77,7 @@ export function resolveBracket(events = []) {
     } else if (manual?.winner) winner = seedOfId(manual.winner)
     const scoreOf = (t) => {
       if (!t) return ''
-      if (event) return [event.home, event.away].find((c) => String(c?.id) === t.id)?.score ?? ''
+      if (event && event.state !== 'pre') return [event.home, event.away].find((c) => String(c?.id) === t.id)?.score ?? ''
       if (manual?.score && winner) {
         const [w, l] = manual.score.split('-')
         return t.id === winner.id ? w : l
@@ -92,8 +96,8 @@ export function resolveBracket(events = []) {
       event,
       winner,
       scores: teams.map(scoreOf),
-      state: event?.state ?? (winner ? 'post' : 'pre'),
-      detail: event?.detail ?? '',
+      state: event && event.state !== 'pre' ? event.state : winner ? 'post' : 'pre',
+      detail: event && event.state !== 'pre' ? event.detail : winner ? 'Final' : (event?.detail ?? ''),
       date: event?.date ?? g.date,
       tv: event?.broadcast || g.tv,
       stadium: g.stadium ?? host?.stadium,
