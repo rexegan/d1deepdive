@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { fetchHeadCoach, fetchPlayerStats, fetchPlayoffLive, fetchTeam, fetchTeamStats, sportById } from '../api.js'
 import { CFP, ROUND_LABEL } from '../data/cfp.js'
 import { buildHash, useData } from '../hooks.js'
-import { eliminatedIn, pathFor, playoffRange, resolveBracket, seedOfId, slotLabel } from '../playoff.js'
+import { eliminatedIn, pathFor, playoffDays, resolveBracket, seedOfId, slotLabel } from '../playoff.js'
 import { openGame, openTeam } from '../team.js'
 import { Headshot, PlayerView } from './Roster.jsx'
 import TeamLogo from './TeamLogo.jsx'
@@ -33,8 +33,9 @@ function tvOf(g) {
 }
 
 function usePlayoffLive() {
-  return useData(({ fresh }) => fetchPlayoffLive(playoffRange(), { fresh }), [], {
-    shouldPoll: (events) => events.some((e) => e.state === 'in'),
+  return useData(({ fresh }) => fetchPlayoffLive(playoffDays(), { fresh }), [], {
+    // Keep checking while a game is live or past its kickoff but not yet final.
+    shouldPoll: (events) => events.some((e) => e.state === 'in' || (e.state === 'pre' && Date.parse(e.date) < Date.now())),
   })
 }
 
@@ -270,6 +271,14 @@ export default function Playoff({ params }) {
         <Updated updated={live.updated} polling={live.polling} onRefresh={live.refresh} />
       </div>
       {live.loading && <Loading label="Checking ESPN for playoff scores…" />}
+      {live.error && (
+        <p className="cfp-note">
+          Couldn’t reach ESPN for live playoff scores just now, so only results already entered are shown.{' '}
+          <button type="button" className="link" onClick={live.refresh}>
+            Try again
+          </button>
+        </p>
+      )}
 
       <section className="home-block">
         <Bracket resolved={resolved} />
